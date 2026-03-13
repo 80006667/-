@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squad 战术小队 - 服务器状态</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Rajdhani', 'Noto Sans SC', sans-serif; background: #1a1815; color: #d4cbb0; min-height: 100vh; background: linear-gradient(180deg, #1a1815 0%, #0f0e0c 100%); }
+body.light { background: #e8e4dc; color: #2a2520; }
+.container { max-width: 1400px; margin: 0 auto; padding: 25px; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 2px solid #3d3830; margin-bottom: 25px; flex-wrap: wrap; gap: 20px; }
+body.light header { border-bottom-color: #c4b896; }
+.logo { display: flex; align-items: center; gap: 15px; }
+.logo-icon { width: 52px; height: 52px; background: linear-gradient(135deg, #4a5c38, #6b7c4a); border: 2px solid #8fa768; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 2px 5px rgba(0,0,0,0.3); }
+.logo-text h1 { font-size: 28px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #c4b896; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+body.light .logo-text h1 { color: #4a5c38; text-shadow: none; }
+.logo-text span { font-size: 12px; color: #7a6f5f; letter-spacing: 6px; text-transform: uppercase; }
+body.light .logo-text span { color: #8a7f6f; }
+.header-stats { display: flex; gap: 30px; }
+.stat-box { text-align: center; background: #252118; padding: 10px 20px; border: 1px solid #3d3830; border-radius: 3px; }
+body.light .stat-box { background: #d4cbb0; border-color: #c4b896; }
+.stat-value { font-size: 32px; font-weight: 700; color: #8fa76a; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+body.light .stat-value { color: #4a5c38; text-shadow: none; }
+.stat-label { font-size: 11px; color: #7a6f5f; text-transform: uppercase; letter-spacing: 2px; }
+body.light .stat-label { color: #6a5f4f; }
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.action-btn { background: #252118; border: 1px solid #3d3830; color: #c4b896; padding: 10px 16px; border-radius: 3px; cursor: pointer; font-size: 14px; font-family: inherit; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+body.light .action-btn { background: #d4cbb0; border-color: #c4b896; color: #4a5c38; }
+.action-btn:hover { background: #3d3830; border-color: #8fa76a; }
+body.light .action-btn:hover { background: #c4b896; }
+.action-btn.active { background: #4a5c38; border-color: #8fa76a; color: #fff; }
+.api-status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #7a6f5f; margin-bottom: 20px; }
+.api-dot { width: 8px; height: 8px; border-radius: 50%; background: #8fa76a; animation: pulse 2s infinite; box-shadow: 0 0 8px #8fa76a; }
+.api-dot.offline { background: #a85454; animation: none; box-shadow: none; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.stats-panel, .share-panel { background: #252118; border: 1px solid #3d3830; border-radius: 4px; padding: 18px; margin-bottom: 20px; display: none; }
+body.light .stats-panel, body.light .share-panel { background: #d4cbb0; border-color: #c4b896; }
+.stats-panel.show, .share-panel.show { display: block; }
+.stats-panel h3, .share-panel h3 { font-size: 14px; color: #8fa76a; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #3d3830; padding-bottom: 8px; }
+body.light .stats-panel h3, body.light .share-panel h3 { border-bottom-color: #c4b896; color: #4a5c38; }
+.map-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.map-stat { background: #1a1815; padding: 10px 16px; border: 1px solid #3d3830; border-radius: 3px; display: flex; align-items: center; gap: 10px; }
+body.light .map-stat { background: #e8e4dc; border-color: #c4b896; }
+.map-stat-name { font-size: 14px; font-weight: 600; color: #c4b896; }
+body.light .map-stat-name { color: #4a5c38; }
+.map-stat-count { font-size: 14px; font-weight: 700; color: #8fa76a; }
+.share-input { width: 100%; background: #1a1815; border: 1px solid #3d3830; color: #c4b896; padding: 12px; border-radius: 3px; font-size: 13px; font-family: inherit; }
+body.light .share-input { background: #e8e4dc; border-color: #c4b896; color: #2a2520; }
+.filters { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
+.filter-group { display: flex; align-items: center; gap: 8px; background: #252118; padding: 10px 15px; border: 1px solid #3d3830; border-radius: 3px; }
+body.light .filter-group { background: #d4cbb0; border-color: #c4b896; }
+.filter-group label { font-size: 12px; color: #8a7f6f; text-transform: uppercase; letter-spacing: 1px; }
+body.light .filter-group label { color: #6a5f4f; }
+.filter-group select { background: #1a1815; border: 1px solid #3d3830; color: #c4b896; padding: 8px 12px; border-radius: 3px; font-size: 14px; font-family: inherit; cursor: pointer; }
+body.light .filter-group select { background: #e8e4dc; border-color: #c4b896; color: #2a2520; }
+.search-box { flex: 1; min-width: 220px; position: relative; }
+.search-box input { width: 100%; background: #252118; border: 1px solid #3d3830; color: #c4b896; padding: 12px 15px 12px 45px; border-radius: 3px; font-size: 15px; font-family: inherit; }
+body.light .search-box input { background: #d4cbb0; border-color: #c4b896; color: #2a2520; }
+.search-box::before { content: '⌕'; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #5a5040; font-size: 18px; }
+.refresh-btn { background: linear-gradient(180deg, #5a6b45, #4a5c38); border: 1px solid #6b7c4a; color: #fff; padding: 12px 24px; border-radius: 3px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 5px rgba(0,0,0,0.3); }
+.refresh-btn:hover { background: linear-gradient(180deg, #6b7c4a, #5a6b45); transform: translateY(-1px); }
+.server-list { display: flex; flex-direction: column; gap: 10px; }
+.server-card { background: #252118; border: 1px solid #3d3830; border-left: 4px solid #4a5c38; border-radius: 4px; padding: 18px; display: grid; grid-template-columns: 45px 55px 1fr 160px 120px 100px; gap: 15px; align-items: center; transition: all 0.2s ease; cursor: pointer; }
+body.light .server-card { background: #e8e4dc; border-color: #c4b896; border-left-color: #4a5c38; }
+.server-card:hover { background: #302a22; border-color: #5a5040; transform: translateX(3px); }
+body.light .server-card:hover { background: #d4cbb0; }
+.server-card.full { border-left-color: #a85454; }
+body.light .server-card.full { border-left-color: #a85454; }
+.server-card.favorited { border-left-color: #c4a846; }
+body.light .server-card.favorited { border-left-color: #b8942a; }
+.favorite-btn { font-size: 22px; background: none; border: none; cursor: pointer; color: #5a5040; transition: transform 0.2s; }
+.favorite-btn:hover { transform: scale(1.15); }
+.favorite-btn.active { color: #c4a846; text-shadow: 0 0 10px rgba(196, 168, 70, 0.5); }
+.server-rank { font-size: 18px; font-weight: 700; color: #5a5040; text-align: center; }
+.faction-display { display: flex; flex-direction: column; gap: 2px; font-size: 10px; font-weight: 600; }
+.faction-team { display: flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 2px; text-transform: uppercase; background: rgba(143, 167, 106, 0.2); color: #8fa76a; border: 1px solid #4a5c38; }
+.faction-team.team2 { background: rgba(168, 84, 84, 0.2); color: #a85454; border-color: #6b3838; }
+.faction-vs { font-size: 8px; color: #5a5040; text-align: center; }
+.server-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: #c4b896; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.server-info .region { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #7a6f5f; }
+.region-tag { background: #1a1815; padding: 2px 6px; border-radius: 2px; font-size: 10px; text-transform: uppercase; border: 1px solid #3d3830; }
+body.light .region-tag { background: #d4cbb0; border-color: #c4b896; }
+.map-name { font-size: 14px; font-weight: 600; color: #c4b896; }
+body.light .map-name { color: #4a5c38; }
+.map-layer { font-size: 11px; color: #5a5040; margin-top: 3px; }
+.player-num { font-size: 20px; font-weight: 700; color: #8fa76a; }
+.player-num .max { color: #5a5040; font-weight: 400; font-size: 16px; }
+.player-bar { width: 100%; height: 4px; background: #1a1815; border-radius: 2px; margin-top: 6px; }
+body.light .player-bar { background: #c4b896; }
+.player-bar-fill { height: 100%; background: linear-gradient(90deg, #4a5c38, #6b7c4a); border-radius: 2px; transition: width 0.5s; }
+.player-bar-fill.high { background: linear-gradient(90deg, #6b5a38, #8a7a4a); }
+.player-bar-fill.full { background: linear-gradient(90deg, #6b3838, #8a4a4a); }
+.join-btn { background: linear-gradient(180deg, #5a6b45, #4a5c38); border: 1px solid #6b7c4a; color: #fff; padding: 8px 14px; border-radius: 3px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.join-btn:hover { background: linear-gradient(180deg, #6b7c4a, #5a6b45); }
+.status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 600; text-transform: uppercase; background: rgba(143, 167, 106, 0.2); color: #8fa76a; border: 1px solid #4a5c38; }
+.server-qtime { font-size: 10px; color: #7a6f5f; margin-top: 4px; }
+.empty-state { text-align: center; padding: 50px 20px; color: #5a5040; }
+.empty-state-icon { font-size: 45px; margin-bottom: 15px; }
+footer { margin-top: 40px; padding: 20px 0; border-top: 2px solid #3d3830; text-align: center; color: #5a5040; font-size: 13px; }
+body.light footer { border-top-color: #c4b896; }
+@media (max-width: 1024px) { .server-card { grid-template-columns: 1fr; gap: 12px; } .faction-display, .server-rank { display: none; } }
+@media (max-width: 768px) { .container { padding: 15px; } header { padding: 15px 0; } .logo-icon { width: 42px; height: 42px; } .logo-text h1 { font-size: 22px; } .header-stats { gap: 15px; } .stat-value { font-size: 24px; } .filters { gap: 8px; } .filter-group { padding: 8px 12px; } .server-card { padding: 14px; } }
+.toast { position: fixed; bottom: 25px; right: 25px; background: #252118; border: 2px solid #4a5c38; padding: 16px 22px; border-radius: 4px; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1001; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo"><div class="logo-icon">?</div><div class="logo-text"><h1>Squad</h1><span>服务器状态</span></div></div>
+<div class="header-stats"><div class="stat-box"><div class="stat-value" id="totalServers">0</div><div class="stat-label">服务器</div></div><div class="stat-box"><div class="stat-value" id="totalPlayers">0</div><div class="stat-label">在线玩家</div></div><div class="stat-box"><div class="stat-value" id="totalMaxPlayers">0</div><div class="stat-label">总容量</div></div><div class="stat-box"><div class="stat-value" id="playerTrend">0</div><div class="stat-label">变化</div></div></div>
+<div class="header-actions"><button class="action-btn" id="statsToggle" onclick="toggleStats()">? 地图</button><button class="action-btn" id="shareToggle" onclick="toggleShare()">? 分享</button><button class="action-btn" id="favoritesToggle" onclick="toggleFavoritesFilter()">? 收藏</button><button class="action-btn" id="themeBtn" onclick="toggleTheme()">? 主题</button></div>
+</header>
+<div class="api-status"><div class="api-dot" id="apiDot"></div><span id="apiStatus">正在连接...</span></div>
+<div class="stats-panel" id="statsPanel"><h3>? 热门地图</h3><div class="map-stats" id="mapStats"></div></div>
+<div class="share-panel" id="sharePanel"><h3>? 分享链接</h3><input type="text" class="share-input" id="shareLink" readonly onclick="this.select()"></div>
+<div class="filters">
+<div class="filter-group"><label>区域</label><select id="regionFilter"><option value="all">全部</option><option value="asia">亚洲</option><option value="eu">欧洲</option><option value="na">北美</option><option value="ru">俄国</option><option value="oceania">大洋洲</option></select></div>
+<div class="filter-group"><label>模式</label><select id="modeFilter"><option value="all">全部</option><option value="Invasion">入侵</option><option value="RAAS">RAAS</option><option value="AAS">AAS</option><option value="Seed">种子</option></select></div>
+<div class="filter-group"><label>排序</label><select id="sortBy"><option value="players">人数</option><option value="name">名称</option></select></div>
+<div class="search-box"><input type="text" id="searchInput" placeholder="搜索服务器..."></div>
+<button class="refresh-btn" id="refreshBtn" onclick="fetchServers()">? 刷新</button>
+</div>
+<div class="server-list" id="serverList"></div>
+<footer>数据来源: squadcalc.app | Powered by Squad Server Status</footer>
+</div>
+<div class="toast" id="toast"><span id="toastMsg">完成</span></div>
+<script>
+const API_URL = 'https://squadcalc.app/api/get/servers';
+let servers = [], filteredServers = [], previousPlayers = {};
+let favorites = JSON.parse(localStorage.getItem('squadFavorites') || '[]'), showFavoritesOnly = false;
+let totalPlayersLast = 0;
+let nextUpdateIn = 30;
+const countryToRegion = {'CN':'asia','JP':'asia','KR':'asia','SG':'asia','TH':'asia','IN':'asia','DE':'eu','GB':'eu','FR':'eu','NL':'eu','PL':'eu','SE':'eu','US':'na','CA':'na','AU':'oceania','RU':'ru','BR':'sa'};
+function getRegionName(code) { const r = {asia:'亚洲',eu:'欧洲',na:'北美',ru:'俄国',oceania:'大洋洲',sa:'南美'}; return r[code] || code; }
+function parseServer(s) { const a = s.attributes || {}, d = a.details || {}; return { id:a.id, name:a.name||'Unknown', ip:a.ip, port:a.port, region:countryToRegion[a.country]||'eu', map:(d.map||'Unknown').split('_')[0], layer:d.gameMode||'Unknown', players:a.players||0, max_players:a.maxPlayers||50, status:a.status||'online', queue:d.squad_publicQueue||0, team1:s.team1||'',team2:s.team2||'' }; }
+function toggleTheme() { const b = document.body; const isDark = !b.classList.contains('light'); b.classList.toggle('light'); document.getElementById('themeBtn').textContent = isDark ? '? 亮色' : '? 暗色'; localStorage.setItem('squadTheme', isDark ? 'light' : 'dark'); }
+function toggleFavorite(id, e) { e.stopPropagation(); const i = favorites.indexOf(id); if(i>-1){favorites.splice(i,1);showToast('已取消');}else{favorites.push(id);showToast('已收藏!');} localStorage.setItem('squadFavorites',JSON.stringify(favorites)); filterServers(); }
+function toggleFavoritesFilter() { showFavoritesOnly = !showFavoritesOnly; document.getElementById('favoritesToggle').classList.toggle('active',showFavoritesOnly); filterServers(); }
+function isFavorited(id) { return favorites.includes(id); }
+function toggleStats() { const p = document.getElementById('statsPanel'); p.classList.toggle('show'); document.getElementById('statsToggle').classList.toggle('active',p.classList.contains('show')); if(p.classList.contains('show'))updateMapStats(); }
+function updateMapStats(){const m={};servers.forEach(s=>{if(!m[s.map])m[s.map]=0;m[s.map]+=s.players;});const s=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8);document.getElementById('mapStats').innerHTML=s.map(([n,c])=>`<div class="map-stat"><span class="map-stat-name">${n}</span><span class="map-stat-count">${c}人</span></div>`).join('');}
+function toggleShare(){const p=document.getElementById('sharePanel');p.classList.toggle('show');document.getElementById('shareToggle').classList.toggle('active',p.classList.contains('show'));if(p.classList.contains('show')){const u=new URLSearchParams();const r=document.getElementById('regionFilter').value,m=document.getElementById('modeFilter').value,s=document.getElementById('sortBy').value,q=document.getElementById('searchInput').value;if(r!=='all')u.set('region',r);if(m!=='all')u.set('mode',m);if(s!=='players')u.set('sort',s);if(q)u.set('q',q);if(showFavoritesOnly)u.set('fav','1');document.getElementById('shareLink').value=window.location.origin+window.location.pathname+(u.toString()?'?':'')+u.toString();}}
+function loadFromURL(){const p=new URLSearchParams(window.location.search);if(p.has('region'))document.getElementById('regionFilter').value=p.get('region');if(p.has('mode'))document.getElementById('modeFilter').value=p.get('mode');if(p.has('sort'))document.getElementById('sortBy').value=p.get('sort');if(p.has('q'))document.getElementById('searchInput').value=p.get('q');if(p.has('fav')){showFavoritesOnly=true;document.getElementById('favoritesToggle').classList.add('active');}}
+function joinServer(ip,port,e){e.stopPropagation();window.location.href=`steam://rungameid/393540//+connect%20${ip}:${port}`;}
+function renderServers(){
+const sl=document.getElementById('serverList');
+if(filteredServers.length===0){sl.innerHTML='<div class="empty-state"><div class="empty-state-icon">?</div><h3>未找到服务器</h3></div>';return;}
+const ec=sl.querySelectorAll('.server-card');
+if(ec.length!==filteredServers.length){sl.innerHTML=filteredServers.map((s,i)=>{previousPlayers[s.id]=s.players;return`<div class="server-card" data-id="${s.id}"></div>`}).join('');}
+sl.querySelectorAll('.server-card').forEach((c,i)=>{if(filteredServers[i]){const s=filteredServers[i];const fav=isFavorited(s.id);c.className=`server-card ${s.players>=s.max_players?'full':''} ${fav?'favorited':''}`;const t1=s.team1?`<span class="faction-team team1">${s.team1}</span>`:'';const t2=s.team2?`<span class="faction-team team2">${s.team2}</span>`:'';const fhtml=(t1||t2)?`<div class="faction-display">${t1}<span class="faction-vs">vs</span>${t2}</div>`:'';c.innerHTML=`<button class="favorite-btn ${fav?'active':''}" onclick="toggleFavorite('${s.id}',event)">${fav?'★':'☆'}</button><div class="server-rank">#${i+1}</div>${fhtml}<div class="server-info"><h3>${s.name}</h3><span class="region-tag">${getRegionName(s.region)}</span></div><div><div class="map-name">${s.map}</div><div class="map-layer">${s.layer}</div></div><div><div class="player-num"><span class="current">${s.players}</span><span class="max">/${s.max_players}</span></div><div class="player-bar"><div class="player-bar-fill ${s.players/s.max_players>=1?'full':s.players/s.max_players>=0.8?'high':''}" style="width:${Math.round(s.players/s.max_players*100)}%"></div></div></div><div><button class="join-btn" onclick="joinServer('${s.ip}',${s.port},event)">加入</button><span class="status-badge">${s.status}</span>${s.queue>0?`<div class="server-qtime">排队: ${s.queue}</div>`:''}</div>`;}});
+updateStats();
+}
+function updateStats(){
+    const currentTotal = filteredServers.reduce((a,s)=>a+s.players,0);
+    const diff = currentTotal - totalPlayersLast;
+    const trendEl = document.getElementById('playerTrend');
+    if(diff > 0) { trendEl.textContent = '+' + diff; trendEl.style.color = '#8fa76a'; }
+    else if(diff < 0) { trendEl.textContent = diff; trendEl.style.color = '#a85454'; }
+    else { trendEl.textContent = '0'; trendEl.style.color = '#8a7f6f'; }
+    totalPlayersLast = currentTotal;
+    
+    document.getElementById('totalServers').textContent=filteredServers.length;
+    document.getElementById('totalPlayers').textContent=currentTotal;
+    document.getElementById('totalMaxPlayers').textContent=filteredServers.reduce((a,s)=>a+s.max_players,0);
+    updateMapStats();
+}
+function filterServers(){
+const rf=document.getElementById('regionFilter').value,mf=document.getElementById('modeFilter').value,st=document.getElementById('searchInput').value.toLowerCase();
+filteredServers=servers.filter(s=>{const mfav=!showFavoritesOnly||isFavorited(s.id);const mreg=rf==='all'||s.region===rf;const mmode=mf==='all'||s.layer.toLowerCase().includes(mf.toLowerCase());const msearch=s.name.toLowerCase().includes(st)||s.map.toLowerCase().includes(st);return mfav&&mreg&&mmode&&msearch;});
+const sb=document.getElementById('sortBy').value;filteredServers.sort((a,b)=>sb==='players'?b.players-a.players:a.name.localeCompare(b.name));
+renderServers();
+}
+async function fetchServers(){
+nextUpdateIn = 30;
+const btn=document.getElementById('refreshBtn'),dot=document.getElementById('apiDot'),st=document.getElementById('apiStatus');
+btn.innerHTML='? 加载中...';
+try{const r=await fetch(API_URL,{signal:AbortSignal.timeout(15000)});if(r.ok){const d=await r.json();if(d.success&&d.servers){servers=d.servers.map(parseServer);dot.classList.remove('offline');st.textContent='数据已更新';}else throw new Error();}else throw new Error();}catch(e){dot.classList.add('offline');st.textContent='获取失败';}
+filterServers();btn.innerHTML='? 刷新';showToast('已更新');
+}
+function showToast(m){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+document.getElementById('regionFilter').addEventListener('change',filterServers);
+document.getElementById('modeFilter').addEventListener('change',filterServers);
+document.getElementById('sortBy').addEventListener('change',filterServers);
+document.getElementById('searchInput').addEventListener('input',filterServers);
+if(localStorage.getItem('squadTheme')==='light')document.body.classList.add('light');
+loadFromURL();fetchServers();setInterval(fetchServers,30000);
+setInterval(function(){
+    nextUpdateIn--;
+    if(nextUpdateIn <= 0) nextUpdateIn = 30;
+    var statusEl = document.getElementById('apiStatus');
+    if(statusEl.textContent.indexOf('更新') > -1 || statusEl.textContent.indexOf('连接') > -1){
+        statusEl.textContent = nextUpdateIn + '秒后更新';
+    }
+},1000);
+</script>
+</body>
+</html>
